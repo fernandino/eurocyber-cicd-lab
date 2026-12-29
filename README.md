@@ -2,7 +2,7 @@
 
 Laboratório de aula do canal **Fernandino Fernandes | EuroCyber** (`@eurocyber`) no YouTube. Uma loja de ingressos com uma função, um teste e um bug inofensivo. O mesmo bug passa por versões cada vez melhores do pipeline, e o histórico deste repositório mostra o que cada versão deixou passar.
 
-> Isto é material de ensino. Não é um produto e não deve ser usado como modelo completo de segurança.
+> Isto é material de ensino do canal. Não é um produto e não deve ser usado como modelo completo de segurança.
 
 | Arquivo | O que faz |
 | --- | --- |
