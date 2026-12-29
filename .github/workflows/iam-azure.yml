@@ -1,0 +1,43 @@
+# TEST of the IAM class: a pull request asks Azure, through an app registration without rights.
+name: iam-azure
+on:
+  pull_request:
+    branches: [main]
+    paths: [.github/workflows/iam-azure.yml]
+permissions: {}
+jobs:
+  pull-request:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    steps:
+      - name: show the note to Azure
+        env:
+          TENANT: ${{ secrets.AZURE_TEST_TENANT }}
+          CLIENT: ${{ secrets.AZURE_TEST_CLIENT }}
+        run: |
+          node <<'JS'
+          (async () => {
+            const hide = v => v && console.log("::add-mask::" + v);
+            const ask = process.env.ACTIONS_ID_TOKEN_REQUEST_URL + "&audience=" + encodeURIComponent("api://AzureADTokenExchange");
+            const note = (await (await fetch(ask, { headers: { authorization: "bearer " + process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN } })).json()).value;
+            hide(note);
+            const res = await fetch("https://login.microsoftonline.com/" + process.env.TENANT + "/oauth2/v2.0/token", {
+              method: "POST",
+              body: new URLSearchParams({
+                grant_type: "client_credentials",
+                client_id: process.env.CLIENT,
+                scope: "https://management.azure.com/.default",
+                client_assertion_type: "urn:ietf:params:oauth:client-assertion-type:jwt-bearer",
+                client_assertion: note,
+              }),
+            });
+            const out = await res.json();
+            hide(out.access_token);
+            console.log("answer: HTTP " + res.status);
+            if (res.ok) return console.log("answer: a token of type " + out.token_type + ", not shown");
+            const ids = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;
+            console.log("answer: " + out.error + ": " + String(out.error_description).split(/\s*Trace ID/)[0].replace(ids, "<id>"));
+            process.exit(1);
+          })();
+          JS
