@@ -3,5 +3,5 @@ description: Harmless teaching action. It prints which version of itself runs.
 runs:
   using: composite
   steps:
-    - run: echo "hello from version A"
+    - run: echo "hello from version B"
       shell: bash
