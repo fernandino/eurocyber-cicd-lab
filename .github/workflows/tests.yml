@@ -1,5 +1,8 @@
 name: tests
-on: push
+on:
+  push:
+    branches: [main]
+  pull_request:
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -8,5 +11,5 @@ jobs:
       - name: test
         run: node --test price.test.js
       - name: deploy
-        if: github.ref == 'refs/heads/main'
+        if: github.event_name == 'push'
         run: ./deploy.sh
