@@ -14,6 +14,7 @@ jobs:
       - name: hide the identifiers
         env:
           ROLE: ${{ secrets.AWS_TEST_ROLE }}
+          ROLE_ID: ${{ secrets.AWS_TEST_ROLE_ID }}
         run: |
           echo "::add-mask::$(echo "$ROLE" | cut -d: -f5)"
       - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
