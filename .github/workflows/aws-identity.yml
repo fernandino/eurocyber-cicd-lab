@@ -1,0 +1,34 @@
+# TEST of the class: the same request to AWS from two jobs. Only one of them names the environment.
+name: aws-identity
+on:
+  workflow_dispatch:
+  push:
+    branches: [aws-side-branch]
+permissions: {}
+jobs:
+  with-environment:
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      id-token: write
+    steps: &ask-aws
+      - name: hide the identifiers
+        env:
+          ROLE: ${{ secrets.AWS_TEST_ROLE }}
+          ROLE_ID: ${{ secrets.AWS_TEST_ROLE_ID }}
+        run: echo "::add-mask::$(echo "$ROLE" | cut -d: -f5)"
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          aws-region: eu-north-1
+          role-to-assume: ${{ secrets.AWS_TEST_ROLE }}
+          role-duration-seconds: 900
+          role-session-name: class-test
+          mask-aws-account-id: true
+          disable-retry: true
+      - name: who am I in AWS
+        run: aws sts get-caller-identity --query Arn --output text | sed 's#.*:assumed-role/#role and session = #'
+  without-environment:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    steps: *ask-aws
