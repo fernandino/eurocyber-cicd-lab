@@ -1,0 +1,27 @@
+name: job-identity
+on: workflow_dispatch
+permissions: {}
+jobs:
+  who-am-i:
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      id-token: write
+    steps:
+      - name: the stored key
+        env:
+          STORED: ${{ secrets.DEMO_STORED_KEY }}
+        run: echo "stored key = $STORED (dummy, ${#STORED} characters)"
+      - name: the identity of this job
+        run: |
+          node <<'JS'
+          (async () => {
+            const url = process.env.ACTIONS_ID_TOKEN_REQUEST_URL + "&audience=eurocyber-class";
+            const res = await fetch(url, { headers: { authorization: "bearer " + process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN } });
+            const jwt = (await res.json()).value;
+            console.log("::add-mask::" + jwt);
+            const c = JSON.parse(Buffer.from(jwt.split(".")[1], "base64url"));
+            for (const k of ["sub", "repository", "ref", "workflow", "environment"]) console.log("claim " + k + " = " + c[k]);
+            console.log("claim exp - iat = " + (c.exp - c.iat) + " seconds");
+          })();
+          JS
