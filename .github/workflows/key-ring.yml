@@ -1,0 +1,17 @@
+name: key-ring
+on: workflow_dispatch
+permissions: {}
+jobs:
+  read-only:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: read the repository
+        run: gh api repos/$GITHUB_REPOSITORY/contents/price.js --jq .name
+      - name: try to write
+        run: |
+          if gh api repos/$GITHUB_REPOSITORY/labels -f name=written-by-a-job; then exit 1; fi
+          echo "write refused, as it should be"
