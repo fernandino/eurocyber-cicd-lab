@@ -1,0 +1,13 @@
+name: label-demo
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  by-label:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: fernandino/eurocyber-cicd-lab/.github/actions/hello@hello-v1
+  by-commit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: fernandino/eurocyber-cicd-lab/.github/actions/hello@00d836953572e0019cf4b5e060983b89339a7c20
