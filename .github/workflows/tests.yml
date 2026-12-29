@@ -1,0 +1,12 @@
+name: tests
+on: push
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: test
+        run: node --test price.test.js
+      - name: deploy
+        if: github.ref == 'refs/heads/main'
+        run: ./deploy.sh
