@@ -16,7 +16,8 @@ jobs:
         env:
           ROLE: ${{ secrets.AWS_TEST_ROLE }}
           ROLE_ID: ${{ secrets.AWS_TEST_ROLE_ID }}
-        run: echo "::add-mask::$(echo "$ROLE" | cut -d: -f5)"
+        run: |
+          echo "::add-mask::$(echo "$ROLE" | cut -d: -f5)"
       - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
         with:
           aws-region: eu-north-1
@@ -26,7 +27,8 @@ jobs:
           mask-aws-account-id: true
           disable-retry: true
       - name: who am I in AWS
-        run: aws sts get-caller-identity --query Arn --output text | sed 's#.*:assumed-role/#role and session = #'
+        run: |
+          aws sts get-caller-identity --query Arn --output text | sed 's#.*:assumed-role/#role and session = #'
   without-environment:
     runs-on: ubuntu-latest
     permissions:
